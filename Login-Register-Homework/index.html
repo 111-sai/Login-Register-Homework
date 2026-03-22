@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>兰州理工大学统一认证 | 课表系统</title>
+    <!-- Font Awesome 6 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts 现代字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            transition: background-image 0.5s ease-in-out;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            backdrop-filter: blur(2px);
+            z-index: 0;
+        }
+
+        .auth-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 380px;  /* 默认窄宽度，登录/注册时 */
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 28px;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            transition: max-width 0.3s ease;
+        }
+
+        /* 课表模式时容器变宽 */
+        .auth-container.wide {
+            max-width: 1200px;
+        }
+
+        .uni-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 18px 20px 16px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .uni-header-img {
+            margin-top: 8px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .uni-header-img img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255,255,255,0.5);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .uni-header-img img:hover {
+            transform: scale(1.05);
+        }
+
+        .uni-logo {
+            font-size: 42px;
+            margin-bottom: 6px;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+
+        .uni-name {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .uni-motto {
+            font-size: 11px;
+            opacity: 0.85;
+            font-weight: 300;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            transition: all 0.2s;
+            color: #475569;
+            letter-spacing: 0.5px;
+        }
+
+        .tab-btn i {
+            margin-right: 6px;
+        }
+
+        .tab-btn.active {
+            color: #1e3c72;
+            background: white;
+            border-bottom: 3px solid #2a5298;
+        }
+
+        .form-panel {
+            padding: 24px 24px 28px;
+            background: white;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .form-panel.active-panel {
+            display: block;
+        }
+
+        .timetable-panel {
+            padding: 20px;
+            background: white;
+            display: none;
+            overflow-x: auto;
+        }
+
+        .timetable-panel.active-panel {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .input-group label i {
+            width: 20px;
+            color: #2a5298;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 13px;
+            transition: all 0.2s;
+            background: #ffffff;
+            font-family: inherit;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.2);
+        }
+
+        .error-msg {
+            font-size: 11px;
+            color: #e53e3e;
+            margin-top: 4px;
+            padding-left: 12px;
+            display: block;
+            min-height: 18px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(95deg, #1e3c72, #2a5298);
+            border: none;
+            padding: 10px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+            box-shadow: 0 4px 10px rgba(30, 60, 114, 0.3);
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(95deg, #163458, #1f4180);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(30, 60, 114, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(1px);
+        }
+
+        .footer-note {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #5b6e8c;
+            border-top: 1px solid #eef2f6;
+            padding-top: 14px;
+        }
+
+        .footer-note a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer-note a:hover {
+            text-decoration: underline;
+        }
+
+        .personal-badge {
+            background: #f1f5f9;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 12px;
+            border-top: 1px solid #e2edf2;
+            color: #1e293b;
+        }
+
+        .student-id {
+            background: #e6edf6;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+
+        .student-id i {
+            margin-right: 5px;
+            color: #2a5298;
+        }
+
+        .campus-tag i {
+            margin-right: 5px;
+            color: #2c6e2f;
+        }
+
+        .project-link {
+            font-size: 11px;
+        }
+        .project-link a {
+            color: #2a5298;
+            text-decoration: none;
+            border-bottom: 1px dashed #8ba0bc;
+        }
+
+        .info-tip {
+            background: #eef2ff;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 11px;
+            text-align: center;
+            margin-bottom: 18px;
+            color: #1e3c72;
+        }
+
+        /* 课表样式 */
+        .timetable-wrapper {
+            overflow-x: auto;
+        }
+        .timetable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 700px;
+        }
+        .timetable th, .timetable td {
+            border: 1px solid #ddd;
+            padding: 8px 6px;
+            text-align: center;
+            vertical-align: top;
+        }
+        .timetable th {
+            background: #1e3c72;
+            color: white;
+            font-weight: 600;
+        }
+        .timetable td {
+            background: white;
+        }
+        .course-item {
+            margin-bottom: 4px;
+            font-size: 11px;
+            line-height: 1.3;
+        }
+        .course-name {
+            font-weight: 600;
+            color: #1e3c72;
+        }
+        .course-info {
+            font-size: 10px;
+            color: #555;
+        }
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-bottom: 20px;
+            transition: 0.2s;
+        }
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+        .student-info {
+            background: #f1f5f9;
+            padding: 10px 16px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .timetable th, .timetable td {
+                padding: 6px 3px;
+                font-size: 11px;
+            }
+            .input-group input {
+                padding: 7px 10px;
+                font-size: 12px;
+            }
+            .form-panel {
+                padding: 20px 20px 24px;
+            }
+            .uni-header-img img {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-container" id="authContainer">
+    <!-- 学校标识头部：校徽+校名+风景意境 -->
+    <div class="uni-header">
+        <div class="uni-logo">
+            <i class="fas fa-university"></i> <i class="fas fa-tree"></i>
+        </div>
+        <div class="uni-name">兰州理工大学</div>
+        <div class="uni-motto">艰苦奋斗 自强不息 求真务实 开拓创新</div>
+        <!-- 头部图片区域：只保留第二张图片 R-C.jpg -->
+        <div class="uni-header-img">
+            <img src="R-C.jpg" alt="兰州理工大学校园风景">
+        </div>
+    </div>
+
+    <!-- Tab 切换：登录 / 注册 (初始可见) -->
+    <div class="tabs" id="formTabs">
+        <button class="tab-btn active" id="loginTabBtn"><i class="fas fa-sign-in-alt"></i> 登录</button>
+        <button class="tab-btn" id="registerTabBtn"><i class="fas fa-user-plus"></i> 注册</button>
+    </div>
+
+    <!-- 登录面板 -->
+    <div class="form-panel active-panel" id="loginPanel">
+        <div class="info-tip">
+            <i class="fas fa-info-circle"></i> 演示账号：学号 202411001 / 密码 123456
+        </div>
+        <form id="loginForm">
+            <div class="input-group">
+                <label><i class="fas fa-id-card"></i> 学号</label>
+                <input type="text" id="loginStudentId" placeholder="请输入学号" autocomplete="username">
+                <div class="error-msg" id="loginIdError"></div>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-lock"></i> 密码</label>
+                <input type="password" id="loginPassword" placeholder="请输入密码" autocomplete="current-password">
+                <div class="error-msg" id="loginPwdError"></div>
+            </div>
+            <button type="submit" class="btn-submit"><i class="fas fa-arrow-right-to-bracket"></i> 登录</button>
+        </form>
+        <div class="footer-note">
+            <span>🔐 校园统一认证 | 未注册？请先 <a href="#" id="switchToRegisterLink">注册账号</a></span>
+        </div>
+    </div>
+
+    <!-- 注册面板 -->
+    <div class="form-panel" id="registerPanel">
+        <div class="info-tip">
+            <i class="fas fa-graduation-cap"></i> 请填写真实学号与姓名 (用于身份标识)
+        </div>
+        <form id="registerForm">
+            <div class="input-group">
+                <label><i class="fas fa-id-badge"></i> 学号</label>
+                <input type="text" id="regStudentId" placeholder="例: 2024123456" autocomplete="off">
+                <div class="error-msg" id="regIdError"></div>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-user"></i> 姓名</label>
+                <input type="text" id="regName" placeholder="真实姓名" autocomplete="off">
+                <div class="error-msg" id="regNameError"></div>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-key"></i> 密码</label>
+                <input type="password" id="regPassword" placeholder="至少6位字符" autocomplete="new-password">
+                <div class="error-msg" id="regPwdError"></div>
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-check-circle"></i> 确认密码</label>
+                <input type="password" id="regConfirmPwd" placeholder="再次输入密码">
+                <div class="error-msg" id="regConfirmError"></div>
+            </div>
+            <button type="submit" class="btn-submit"><i class="fas fa-user-check"></i> 立即注册</button>
+        </form>
+        <div class="footer-note">
+            <span>📖 已有账号？ <a href="#" id="switchToLoginLink">返回登录</a></span>
+        </div>
+    </div>
+
+    <!-- 课表面板 (初始隐藏) -->
+    <div class="timetable-panel" id="timetablePanel">
+        <div style="padding: 0 20px 20px 20px;">
+            <div class="student-info">
+                <span><i class="fas fa-user-graduate"></i> 学生：<strong id="studentName"></strong> (学号：<span id="studentId"></span>)</span>
+                <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出登录</button>
+            </div>
+            <h3 style="margin-bottom: 12px; font-size: 18px; color:#1e3c72;"><i class="fas fa-calendar-alt"></i> 2025-2026学年春季学期课程表</h3>
+            <div class="timetable-wrapper">
+                <table class="timetable" id="timetable">
+                    <thead>
+                        <tr>
+                            <th>节次</th>
+                            <th>星期一</th>
+                            <th>星期二</th>
+                            <th>星期三</th>
+                            <th>星期四</th>
+                            <th>星期五</th>
+                            <th>星期六</th>
+                            <th>星期日</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timetableBody">
+                        <!-- 动态生成课表 -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="info-tip" style="margin-top: 16px;">
+                <i class="fas fa-info-circle"></i> 注：课程后括号内为上课周次和教室；计算机硬件综合训练II为整周实训（18-19周）。
+            </div>
+        </div>
+    </div>
+
+    <!-- 个人标识栏 -->
+    <div class="personal-badge">
+        <div class="student-id">
+            <i class="fas fa-id-card"></i> 设计者：224090002027 · 乃皮赛
+        </div>
+        <div class="campus-tag">
+            <i class="fas fa-landmark"></i> 兰州理工大学 · 彭家坪校区
+        </div>
+        <div class="project-link">
+            <i class="fas fa-link"></i> <a href="#" id="homeworkLink" target="_blank">📄 作业说明（参考系统）</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- 基于 localStorage 的用户数据库 ----------
+    const STORAGE_KEY = "campus_auth_users";
+
+    function initUserDatabase() {
+        let users = localStorage.getItem(STORAGE_KEY);
+        if (!users) {
+            const defaultUsers = [
+                { studentId: "202411001", name: "张怀瑾", password: "123456" }
+            ];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultUsers));
+            return defaultUsers;
+        } else {
+            return JSON.parse(users);
+        }
+    }
+
+    function getUsers() {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    }
+
+    function saveUsers(users) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+    }
+
+    function registerUser(studentId, name, password) {
+        const users = getUsers();
+        if (users.some(user => user.studentId === studentId)) {
+            return { success: false, message: "该学号已经注册过啦，请直接登录~" };
+        }
+        users.push({ studentId, name: name.trim(), password });
+        saveUsers(users);
+        return { success: true, message: "注册成功！请登录" };
+    }
+
+    function loginUser(studentId, password) {
+        const users = getUsers();
+        const user = users.find(u => u.studentId === studentId);
+        if (!user) return { success: false, message: "学号未注册，请先注册" };
+        if (user.password !== password) return { success: false, message: "密码错误，请重新输入" };
+        return { success: true, message: `登录成功！欢迎回来，${user.name}同学 🎓`, userName: user.name };
+    }
+
+    // ---------- 课程数据 (根据PDF整理) ----------
+    const sections = [
+        { id: "1-2", label: "第1-2节\n(08:00-09:50)" },
+        { id: "3-4", label: "第3-4节\n(10:10-12:00)" },
+        { id: "5-6", label: "第5-6节\n(14:30-16:20)" },
+        { id: "7-8", label: "第7-8节\n(16:40-18:30)" },
+        { id: "9-10", label: "第9-10节\n(19:30-21:20)" }
+    ];
+
+    const courses = [
+        // 计算机硬件综合训练II (整周实训，覆盖1-8节，周一至周六)
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 1, section: "1-2" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 1, section: "3-4" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 1, section: "5-6" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 1, section: "7-8" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 2, section: "1-2" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 2, section: "3-4" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 2, section: "5-6" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 2, section: "7-8" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 3, section: "1-2" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 3, section: "3-4" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 3, section: "5-6" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 3, section: "7-8" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 4, section: "1-2" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 4, section: "3-4" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 4, section: "5-6" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 4, section: "7-8" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 5, section: "1-2" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 5, section: "3-4" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 5, section: "5-6" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 5, section: "7-8" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 6, section: "1-2" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 6, section: "3-4" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 6, section: "5-6" },
+        { name: "计算机硬件综合训练II", weeks: "18-19周", classroom: "整周进行", day: 6, section: "7-8" },
+        // 软件工程B
+        { name: "软件工程B", weeks: "1-12周", classroom: "敦煌楼C203", day: 3, section: "1-2" },
+        { name: "软件工程B", weeks: "1-12周", classroom: "敦煌楼C203", day: 5, section: "1-2" },
+        // Java Web开发技术
+        { name: "Java Web开发技术", weeks: "1-12周", classroom: "观成楼306", day: 4, section: "1-2" },
+        // 专业外语
+        { name: "专业外语", weeks: "1-8周", classroom: "敦煌楼C203", day: 1, section: "3-4" },
+        { name: "专业外语", weeks: "1-8周", classroom: "敦煌楼C203", day: 5, section: "3-4" },
+        // 算法设计与分析
+        { name: "算法设计与分析", weeks: "4-9周", classroom: "敦煌楼B204", day: 1, section: "5-6" },
+        { name: "算法设计与分析", weeks: "4-9周", classroom: "敦煌楼B204", day: 5, section: "5-6" },
+        // 嵌入式系统
+        { name: "嵌入式系统", weeks: "1-10周", classroom: "敦煌楼C203", day: 1, section: "5-6" },
+        { name: "嵌入式系统", weeks: "1-10周", classroom: "敦煌楼C203", day: 3, section: "5-6" },
+        // 形势与政策
+        { name: "形势与政策", weeks: "5-6周", classroom: "集贤楼308", day: 4, section: "5-6" },
+        // 计算机视觉
+        { name: "计算机视觉", weeks: "1-12周", classroom: "致雅楼(原砺志楼)", day: 2, section: "9-10" }
+    ];
+
+    function generateTimetable() {
+        const matrix = {};
+        sections.forEach((sec) => {
+            matrix[sec.id] = { label: sec.label, cells: { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] } };
+        });
+        courses.forEach(course => {
+            const sec = course.section;
+            const day = course.day;
+            if (matrix[sec] && matrix[sec].cells[day]) {
+                matrix[sec].cells[day].push(course);
+            }
+        });
+        let html = '';
+        sections.forEach(sec => {
+            html += `<tr>`;
+            html += `<td style="background:#f8fafc; font-weight:500;">${sec.label.replace(/\n/g, '<br>')}</td>`;
+            for (let day = 1; day <= 7; day++) {
+                const coursesInCell = matrix[sec.id].cells[day];
+                let cellContent = '';
+                if (coursesInCell.length > 0) {
+                    coursesInCell.forEach(c => {
+                        cellContent += `<div class="course-item">
+                            <div class="course-name">${c.name}</div>
+                            <div class="course-info">${c.weeks} | ${c.classroom}</div>
+                        </div>`;
+                    });
+                } else {
+                    cellContent = '<span style="color:#ccc;">—</span>';
+                }
+                html += `<td>${cellContent}</td>`;
+            }
+            html += `</tr>`;
+        });
+        return html;
+    }
+
+    // 背景轮播
+    const bgImages = ['2292.jpg', 'c5d3-ihmipqw7966942.jpg'];
+    let currentBgIndex = 0;
+    function setBackgroundImage(imgUrl) {
+        document.body.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.65)), url('${imgUrl}')`;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center center';
+        document.body.style.backgroundRepeat = 'no-repeat';
+    }
+    function startBackgroundSlideshow() {
+        setBackgroundImage(bgImages[currentBgIndex]);
+        setInterval(() => {
+            currentBgIndex = (currentBgIndex + 1) % bgImages.length;
+            setBackgroundImage(bgImages[currentBgIndex]);
+        }, 5000);
+    }
+
+    // DOM 元素
+    const authContainer = document.getElementById('authContainer');
+    const loginPanel = document.getElementById('loginPanel');
+    const registerPanel = document.getElementById('registerPanel');
+    const timetablePanel = document.getElementById('timetablePanel');
+    const loginTab = document.getElementById('loginTabBtn');
+    const registerTab = document.getElementById('registerTabBtn');
+    const formTabs = document.getElementById('formTabs');
+
+    const loginForm = document.getElementById('loginForm');
+    const loginStudentId = document.getElementById('loginStudentId');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginIdError = document.getElementById('loginIdError');
+    const loginPwdError = document.getElementById('loginPwdError');
+
+    const registerForm = document.getElementById('registerForm');
+    const regStudentId = document.getElementById('regStudentId');
+    const regName = document.getElementById('regName');
+    const regPassword = document.getElementById('regPassword');
+    const regConfirmPwd = document.getElementById('regConfirmPwd');
+    const regIdError = document.getElementById('regIdError');
+    const regNameError = document.getElementById('regNameError');
+    const regPwdError = document.getElementById('regPwdError');
+    const regConfirmError = document.getElementById('regConfirmError');
+
+    const switchToRegisterLink = document.getElementById('switchToRegisterLink');
+    const switchToLoginLink = document.getElementById('switchToLoginLink');
+    const homeworkLink = document.getElementById('homeworkLink');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const studentNameSpan = document.getElementById('studentName');
+    const studentIdSpan = document.getElementById('studentId');
+    const timetableBody = document.getElementById('timetableBody');
+
+    function clearLoginErrors() {
+        loginIdError.innerText = '';
+        loginPwdError.innerText = '';
+        loginStudentId.style.borderColor = '';
+        loginPassword.style.borderColor = '';
+    }
+
+    function clearRegisterErrors() {
+        regIdError.innerText = '';
+        regNameError.innerText = '';
+        regPwdError.innerText = '';
+        regConfirmError.innerText = '';
+        regStudentId.style.borderColor = '';
+        regName.style.borderColor = '';
+        regPassword.style.borderColor = '';
+        regConfirmPwd.style.borderColor = '';
+    }
+
+    function showLoginError(field, message) {
+        if (field === 'id') {
+            loginIdError.innerText = message;
+            loginStudentId.style.borderColor = '#e53e3e';
+        } else if (field === 'pwd') {
+            loginPwdError.innerText = message;
+            loginPassword.style.borderColor = '#e53e3e';
+        }
+    }
+
+    function showRegisterError(field, message) {
+        if (field === 'id') {
+            regIdError.innerText = message;
+            regStudentId.style.borderColor = '#e53e3e';
+        } else if (field === 'name') {
+            regNameError.innerText = message;
+            regName.style.borderColor = '#e53e3e';
+        } else if (field === 'pwd') {
+            regPwdError.innerText = message;
+            regPassword.style.borderColor = '#e53e3e';
+        } else if (field === 'confirm') {
+            regConfirmError.innerText = message;
+            regConfirmPwd.style.borderColor = '#e53e3e';
+        }
+    }
+
+    function switchToLoginPanel() {
+        loginPanel.classList.add('active-panel');
+        registerPanel.classList.remove('active-panel');
+        loginTab.classList.add('active');
+        registerTab.classList.remove('active');
+        clearLoginErrors();
+        loginStudentId.value = '';
+        loginPassword.value = '';
+        loginStudentId.style.borderColor = '';
+        loginPassword.style.borderColor = '';
+        // 切换为窄模式
+        authContainer.classList.remove('wide');
+    }
+
+    function switchToRegisterPanel() {
+        registerPanel.classList.add('active-panel');
+        loginPanel.classList.remove('active-panel');
+        registerTab.classList.add('active');
+        loginTab.classList.remove('active');
+        clearRegisterErrors();
+        regStudentId.value = '';
+        regName.value = '';
+        regPassword.value = '';
+        regConfirmPwd.value = '';
+        regStudentId.style.borderColor = '';
+        regName.style.borderColor = '';
+        regPassword.style.borderColor = '';
+        regConfirmPwd.style.borderColor = '';
+        // 切换为窄模式
+        authContainer.classList.remove('wide');
+    }
+
+    function showTimetable(userName, userId) {
+        loginPanel.classList.remove('active-panel');
+        registerPanel.classList.remove('active-panel');
+        timetablePanel.classList.add('active-panel');
+        formTabs.style.display = 'none';
+        studentNameSpan.innerText = userName;
+        studentIdSpan.innerText = userId;
+        timetableBody.innerHTML = generateTimetable();
+        // 切换为宽模式
+        authContainer.classList.add('wide');
+    }
+
+    function logout() {
+        timetablePanel.classList.remove('active-panel');
+        formTabs.style.display = 'flex';
+        switchToLoginPanel();
+        loginStudentId.value = '';
+        loginPassword.value = '';
+        clearLoginErrors();
+        // 切换回窄模式
+        authContainer.classList.remove('wide');
+    }
+
+    function handleRegister(e) {
+        e.preventDefault();
+        clearRegisterErrors();
+
+        const studentId = regStudentId.value.trim();
+        const name = regName.value.trim();
+        const password = regPassword.value;
+        const confirmPwd = regConfirmPwd.value;
+
+        let isValid = true;
+        if (!studentId) {
+            showRegisterError('id', '学号不能为空');
+            isValid = false;
+        } else if (studentId.length < 3) {
+            showRegisterError('id', '学号长度至少3位');
+            isValid = false;
+        } else if (!/^[A-Za-z0-9]+$/.test(studentId)) {
+            showRegisterError('id', '学号只能包含字母或数字');
+            isValid = false;
+        }
+
+        if (!name) {
+            showRegisterError('name', '姓名不能为空');
+            isValid = false;
+        } else if (name.length < 2) {
+            showRegisterError('name', '姓名至少2个字符');
+            isValid = false;
+        }
+
+        if (!password) {
+            showRegisterError('pwd', '密码不能为空');
+            isValid = false;
+        } else if (password.length < 6) {
+            showRegisterError('pwd', '密码长度至少6位');
+            isValid = false;
+        }
+
+        if (password !== confirmPwd) {
+            showRegisterError('confirm', '两次输入的密码不一致');
+            isValid = false;
+        }
+
+        if (!isValid) return;
+
+        const result = registerUser(studentId, name, password);
+        if (result.success) {
+            alert(result.message);
+            switchToLoginPanel();
+            loginStudentId.value = studentId;
+            loginPassword.value = '';
+            clearLoginErrors();
+        } else {
+            showRegisterError('id', result.message);
+        }
+    }
+
+    function handleLogin(e) {
+        e.preventDefault();
+        clearLoginErrors();
+
+        const studentId = loginStudentId.value.trim();
+        const password = loginPassword.value;
+
+        let isValid = true;
+        if (!studentId) {
+            showLoginError('id', '请输入学号');
+            isValid = false;
+        }
+        if (!password) {
+            showLoginError('pwd', '请输入密码');
+            isValid = false;
+        }
+        if (!isValid) return;
+
+        const result = loginUser(studentId, password);
+        if (result.success) {
+            alert(result.message);
+            showTimetable(result.userName, studentId);
+        } else {
+            if (result.message.includes("未注册")) {
+                showLoginError('id', result.message);
+            } else if (result.message.includes("密码错误")) {
+                showLoginError('pwd', result.message);
+            } else {
+                showLoginError('id', result.message);
+            }
+        }
+    }
+
+    function init() {
+        initUserDatabase();
+        loginForm.addEventListener('submit', handleLogin);
+        registerForm.addEventListener('submit', handleRegister);
+        loginTab.addEventListener('click', switchToLoginPanel);
+        registerTab.addEventListener('click', switchToRegisterPanel);
+        if (switchToRegisterLink) {
+            switchToRegisterLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                switchToRegisterPanel();
+            });
+        }
+        if (switchToLoginLink) {
+            switchToLoginLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                switchToLoginPanel();
+            });
+        }
+        if (homeworkLink) {
+            homeworkLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                window.open('https://www.lut.edu.cn/');
+                alert("超链接已打开：参考系统为兰州理工大学官网（示意作业链接）\n本页面实现了注册/登录系统，内嵌学号姓名、学校风景与标识。");
+            });
+        }
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', logout);
+        }
+        startBackgroundSlideshow();
+    }
+
+    init();
+</script>
+</body>
+</html>
